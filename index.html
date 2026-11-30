@@ -13,7 +13,7 @@
 <meta property="og:title" content="Умная ссылка – сразу в приложение">
 <meta property="og:description" content="Умная ссылка: из Instagram и Telegram трек, пресейв, видео или канал открывается сразу в приложении – Яндекс Музыка, VK, YouTube, Telegram, TikTok и другие.">
 <script>/* страницы перехода (?l= / ?b=) – не для поиска; конструктор без параметров – для поиска */
-if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robots]').setAttribute('content', 'noindex, nofollow');</script>
+if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=robots]').setAttribute('content', 'noindex, nofollow');</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/fav-lab-w-32.png">
 <link rel="icon" href="favicon-lab-w.ico" sizes="any">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,6 +67,8 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
     box-shadow:inset 0 2px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06);color:#e6e6e6;text-decoration:none;font:600 15px/1 'Open Sans',Arial,sans-serif;letter-spacing:.02em}
   .go__press:active{background:#080808;box-shadow:inset 0 3px 8px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.08)}
   #goJump .go__web{margin-top:16px}
+  #goList .go__press+.go__press{margin-top:10px}
+  textarea.go__field{resize:none;overflow:hidden;line-height:1.5;font-family:inherit}
   .go__foot{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom))}
   .go__foot .go__by{margin:0}
   .go__foot--all{z-index:2}
@@ -88,6 +90,7 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
     <filter id="gok"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs>
     <g clip-path="url(#goArc)"><g class="go__f is-on" data-glow="#F8253E"><rect x="0" y="140" width="1000" height="400" fill="#F8253E"/><image href="assets/img/platforms/bandlink.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g><g class="go__f" data-glow="#FFBC0D"><rect x="0" y="140" width="1000" height="400" fill="#FFBC0D"/><image href="assets/img/platforms/yandex-muzyka.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#0077FF"><rect x="0" y="140" width="1000" height="400" fill="#0077FF"/><image href="assets/img/platforms/vk-muzyka.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g><g class="go__f" data-glow="#1DB954"><rect x="0" y="140" width="1000" height="400" fill="#1DB954"/><image href="assets/img/platforms/spotify.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#ffffff"><rect x="0" y="140" width="1000" height="400" fill="#ffffff"/><image href="assets/img/platforms/zvuk.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#FA233B"><rect x="0" y="140" width="1000" height="400" fill="#FA233B"/><image href="assets/img/platforms/apple-music.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g></g>
   </svg>
+  <div id="goList" hidden></div>
   <a class="go__press" id="goWeb" href="#">Открыть</a>
   <a class="go__web" id="goSafari" href="#">Открыть в Safari</a>
   <div class="go__foot">
@@ -107,8 +110,8 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
 <main class="go" id="goMake" hidden>
   <h1 class="go__title">Умная ссылка</h1>
   <div class="go__line"></div>
-  <p class="go__text">Вставьте ссылку на трек, пресейв, видео или канал. Готовую ставьте в шапку Instagram или в сторис.</p>
-  <input class="go__field" id="goIn" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://band.link/… или youtube.com/…">
+  <p class="go__text">Вставьте ссылку на трек, пресейв, видео или канал. Несколько площадок – каждую с новой строки. Готовую ставьте в шапку Instagram или в сторис.</p>
+  <textarea class="go__field" id="goIn" rows="1" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://music.yandex.ru/… или youtube.com/…"></textarea>
   <p class="go__err" id="goErr"></p>
   <div class="go__out" id="goOut" hidden>
     <input class="go__field" id="goRes" type="text" readonly>
@@ -124,16 +127,27 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
 (function () {
   'use strict';
   var G = window.KLGo;
+  var BL_API = 'https://smartlink-bandlink.kasymov-mikhail.workers.dev/';
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
-  var raw = qs.get('l'), short = qs.get('b') || qs.get('y');
+  var raw = qs.get('l'), short = qs.get('b') || qs.get('y'), multi = qs.get('m');
 
   // 27.11.2026 его решение «встроить анонимный счётчик»: тот же обезличенный счётчик, что на всём сайте (anon-hit-1.js:
   // без cookie, без хранения IP и кода человека, подробно – раздел 7 Политики). В конструкторе его запускает consent-2.js,
   // при переходе по ссылке консент не грузим (не тормозим) и подставляем заглушку: считаем открытие и название площадки в заголовке.
   function countHit() {} // отдельный домен: без счётчика и Метрики студии
 
-  if (!raw && !short) return make();
+  if (!raw && !short && !multi) return make();
+
+  // 30.11.2026: мультиссылка – несколько площадок одного трека, кнопка каждой открывает её приложение.
+  // Ссылки лежат в самом адресе (?m=<base64 списка>), сервер не нужен.
+  if (multi) {
+    var list = [];
+    try { G.b64dec(multi).split('\n').forEach(function (u) { var x = G.targets(u); if (x) list.push(x); }); } catch (e) { list = []; }
+    if (!list.length) { $('goBad').hidden = false; return; }
+    if (list.length === 1) { jump(list[0]); return; }
+    return choose(list);
+  }
 
   var dest = '';
   if (short) dest = G.fromShort(qs);
@@ -142,7 +156,27 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
   if (!t) { $('goBad').hidden = false; return; }
   document.title = 'Умная ссылка: открыта, ' + t.name;  // заголовок попадает в счётчик: видно площадку
   countHit(true);
+  // 30.11.2026: BandLink вышедшего трека – читаем площадки через нашу функцию Cloudflare и показываем кнопки,
+  // каждая сразу открывает своё приложение. Пресейв (ссылок ещё нет) или сбой за 2,5 с – обычная страница BandLink.
+  if (t.name === 'Bandlink') return viaBandlink(t);
   jump(t);
+
+  function viaBandlink(t) {
+    var done = false;
+    var fall = function () { if (!done) { done = true; jump(t); } };
+    var timer = setTimeout(fall, 2500);
+    fetch(BL_API + '?u=' + encodeURIComponent(t.web)).then(function (r) { return r.json(); }).then(function (d) {
+      if (done) return;
+      var list = [];
+      (d.links || []).forEach(function (u) { var x = G.targets(u); if (x && !list.some(function (o) { return o.name === x.name; })) list.push(x); });
+      if (!list.length) return fall();
+      done = true; clearTimeout(timer);
+      var ORDER = ['Яндекс Музыка', 'VK Музыка', 'Звук', 'КИОН Музыка', 'Apple Music', 'Spotify', 'YouTube Music', 'Deezer', 'SoundCloud'];
+      var rank = function (n) { var i = ORDER.indexOf(n); return i < 0 ? 99 : i; };
+      list.sort(function (a, b) { return rank(a.name) - rank(b.name); });
+      choose(list, [d.artist, d.title].filter(Boolean).join(' – '));
+    }).catch(fall);
+  }
 
   function jump(t) {
     var e = G.env(navigator.userAgent);
@@ -181,6 +215,27 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
     setTimeout(function () { location.replace(t.web); }, 1200);
   }
 
+  function choose(list, head) {
+    var e = G.env(navigator.userAgent), box = $('goList');
+    document.title = head || 'Где слушать';
+    $('goName').textContent = head || 'Где слушать'; $('goName').hidden = false;
+    $('goWeb').hidden = true; $('goSafari').hidden = true;
+    list.forEach(function (t) {
+      var a = document.createElement('a');
+      a.className = 'go__press'; a.textContent = t.name;
+      var app = e.ios ? t.ios : (e.android ? t.android : null);
+      if (!e.ios && !e.android) { a.href = t.web; a.target = '_blank'; a.rel = 'noopener'; }
+      else if (app) {
+        a.href = app;
+        // приложение не открылось за 1,2 с – страница площадки
+        a.addEventListener('click', function () { setTimeout(function () { location.href = t.web; }, 1200); });
+      } else a.href = (e.ios && e.ig) ? t.igext : t.web;
+      box.appendChild(a);
+    });
+    box.hidden = false;
+    $('goJump').hidden = false;
+  }
+
   // дуга: логотипы площадок сменяются, свечение под стеклянной кнопкой берёт цвет текущего кадра
   function arc(gw) {
     var f = document.querySelectorAll('[data-go-arc] .go__f'), i = 0;
@@ -200,18 +255,25 @@ if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robo
     var made = '';   // площадка вставленной ссылки: идёт в счётчик вместе с нажатием кнопки
     var hit = function (what) { if (window.klAnonClick) window.klAnonClick(what + ' · ' + made, 'go'); };
     function upd() {
-      var v = inp.value.trim();
+      inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px';
+      var lines = inp.value.split(/\s+/).filter(Boolean);
       err.textContent = '';
-      if (!v) { out.hidden = true; return; }
-      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-      var t = G.targets(v);
-      if (!t) { out.hidden = true; err.textContent = 'Этот сервис пока не поддерживается.'; return; }
-      var sp = G.shortParam(t.web);
-      var link = location.href.split(/[?#]/)[0] + (sp ? '?' + sp : '?l=' + G.b64enc(t.web));
+      if (!lines.length) { out.hidden = true; return; }
+      var ok = [], bad = 0;
+      lines.forEach(function (v) {
+        if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+        var x = G.targets(v);
+        if (x) { if (!ok.some(function (o) { return o.web === x.web; })) ok.push(x); } else bad++;
+      });
+      if (!ok.length) { out.hidden = true; err.textContent = 'Этот сервис пока не поддерживается.'; return; }
+      if (bad) err.textContent = (bad === 1 ? 'Одна ссылка не поддерживается' : 'Ссылок не поддерживается: ' + bad) + ' – в умную ссылку не попадёт.';
+      var base = location.href.split(/[?#]/)[0], link, t = ok[0];
+      if (ok.length === 1) { var sp = G.shortParam(t.web); link = base + (sp ? '?' + sp : '?l=' + G.b64enc(t.web)); }
+      else link = base + '?m=' + G.b64enc(ok.map(function (o) { return o.web; }).join('\n'));
       res.value = link;
       $('goTest').href = link;
-      $('goCopy').textContent = 'Скопировать · ' + t.name;
-      made = t.name;
+      $('goCopy').textContent = 'Скопировать · ' + (ok.length === 1 ? t.name : 'площадок: ' + ok.length);
+      made = ok.map(function (o) { return o.name; }).join(', ');
       out.hidden = false;
     }
     inp.addEventListener('input', upd);

@@ -51,6 +51,9 @@
         if (s.length === 1 && !/^(p|reel|reels|stories|explore|accounts)$/.test(s[0])) return 'instagram://user?username=' + s[0];
         return null;
       } },
+    // 30.11.2026: ссылки из BandLink – music.vk.com (VK Музыка) и music.mts.ru (КИОН Музыка); открываются по universal link
+    { re: /^music\.vk\.com$/, name: 'VK Музыка', pkg: 'com.uma.musicvk', ios: null },
+    { re: /^music\.mts\.ru$/, name: 'КИОН Музыка', pkg: null, ios: null },
     { re: /(^|\.)(vk\.com|vk\.ru|vkvideo\.ru)$/, name: 'ВКонтакте', pkg: 'com.vkontakte.android',
       ios: function (u) { return 'vk://vk.com' + u.pathname + u.search; } },
     // VK Музыка – только музыкальные адреса ВК, а не любые группы и страницы
