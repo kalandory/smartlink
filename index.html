@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умная ссылка – сразу в приложение</title>
+<meta name="description" content="Умная ссылка: из Instagram и Telegram трек, пресейв, видео или канал открывается сразу в приложении – Яндекс Музыка, VK, YouTube, Telegram, TikTok и другие.">
+<meta name="robots" content="index, follow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kasymov Lab">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Умная ссылка – сразу в приложение">
+<meta property="og:description" content="Умная ссылка: из Instagram и Telegram трек, пресейв, видео или канал открывается сразу в приложении – Яндекс Музыка, VK, YouTube, Telegram, TikTok и другие.">
+<script>/* страницы перехода (?l= / ?b=) – не для поиска; конструктор без параметров – для поиска */
+if (/[?&](l|b|y)=/.test(location.search)) document.querySelector('meta[name=robots]').setAttribute('content', 'noindex, nofollow');</script>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/fav-lab-w-32.png">
+<link rel="icon" href="favicon-lab-w.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<style>
+  *,*:before,*:after{box-sizing:border-box}
+  html,body{margin:0;background:#000;color:#fff;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Noto Sans',Arial,sans-serif;font-weight:300;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .go{width:100%;max-width:420px}
+  .go[hidden],.go [hidden]{display:none!important}
+  .go__title{margin:0 0 8px;font-weight:300;font-size:22px;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+  .go__line{height:1px;margin:0 auto 22px;width:160px;background:linear-gradient(90deg,transparent,#e00000,transparent)}
+  .go__text{margin:0 0 20px;color:#c7c7c7;font-size:15px;font-weight:400;line-height:1.6;text-align:center}
+  /* кнопки – как в мобильном меню сайта (.kl-mobile-menu__cta и .kl-mobile-menu__icons a) */
+  .go__cta,.go__alt{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:12px;font:500 15px/1 'Open Sans',Arial,sans-serif;text-decoration:none;cursor:pointer;border:0}
+  .go__cta{background:#fff;color:#141414}
+  .go__alt{margin-top:8px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.14)}
+  .go__cta:active,.go__alt:active{opacity:.7}
+  .go__web{display:block;margin-top:18px;text-align:center;color:#8a8a8a;font-size:13px;text-decoration:none}
+  .go__field{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#000;color:#fff;font:400 15px 'Open Sans',Arial,sans-serif;outline:none}
+  .go__field:focus{border-color:rgba(255,255,255,.4)}
+  .go__out{margin-top:16px}
+  /* 27.11.2026 его решение: второй ссылки на экране нет – вставил, нажал «Скопировать». Поле остаётся вне экрана для копирования */
+  #goRes{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+  .go__out .go__gw{margin-top:0!important}
+  .go__out[hidden]{display:none}
+  .go__err{margin:10px 0 0;color:#e00000;font-size:14px;text-align:center}
+  .go__err:empty{display:none}
+  .go__small{margin:22px 0 0;color:#8a8a8a;font-size:13px;line-height:1.6;text-align:center}
+  /* 26.11.2026 его выбор: вариант 2 «Дуга площадок» + кнопка Safari в стиле Apple Liquid Glass */
+  .go__arc{display:block;width:100%;height:auto;margin:0 0 18px}
+  .go__f{opacity:0}.go__f.is-on{opacity:1}
+  .go__gw{position:relative;margin-top:8px}
+  .go__gw:before{content:'';position:absolute;left:18%;right:18%;top:4px;bottom:-4px;border-radius:999px;background:var(--glow,#F8253E);filter:blur(26px);opacity:.55;transition:background-color .35s ease}
+  .go__glass{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;overflow:hidden;color:#fff;text-decoration:none;font:600 16px/1 'Open Sans',Arial,sans-serif;letter-spacing:.01em;
+    background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));
+    border:1px solid rgba(255,255,255,.3);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 20px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.55);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+  .go__glass:after{content:'';position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.32),transparent);animation:goSheen 3.2s ease-in-out 1s infinite}
+  .go__glass:active{transform:scale(.98)}
+  button.go__glass{cursor:pointer;-webkit-appearance:none;appearance:none}
+  @keyframes goSheen{0%{left:-60%}45%,100%{left:120%}}
+  .go__by{margin:26px 0 0;color:#d4d4d4;font-size:12px;line-height:1.5;text-align:center}
+  .go__by a{color:#fff;text-decoration:none}
+  .go__free{margin:4px 0 0;color:#8a8a8a;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:center}
+  @media (prefers-reduced-motion: reduce){.go__glass:after{animation:none;display:none}}
+  /* 26.11.2026 его выбор: экран перехода – минимум (вариант 1) с кнопкой «Вдавленная» (вариант 8), дуга на нём скрыта (её берёт конструктор) */
+  #goJump .go__arc{display:none}
+  .go__press{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:#0c0c0c;border:1px solid rgba(255,255,255,.06);
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06);color:#e6e6e6;text-decoration:none;font:600 15px/1 'Open Sans',Arial,sans-serif;letter-spacing:.02em}
+  .go__press:active{background:#080808;box-shadow:inset 0 3px 8px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.08)}
+  #goJump .go__web{margin-top:16px}
+  .go__foot{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom))}
+  .go__foot .go__by{margin:0}
+  .go__foot--all{z-index:2}
+  #goJump .go__foot{bottom:calc(54px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+<script src="assets/js/go-1.js?v=7"></script>
+<link rel="stylesheet" href="assets/css/cta-run-1.css?v=8"><!-- кнопки как на всём сайте, вариант 31, 30.11.2026 -->
+</head>
+<body>
+
+<!-- Переход: показывается, если приложение само не открылось -->
+<main class="go" id="goJump" hidden>
+  <h1 class="go__title" id="goName" hidden>Kasymov Lab</h1>
+  <svg class="go__arc" data-go-arc viewBox="0 140 1000 400" width="1000" height="400" aria-hidden="true">
+    <defs><clipPath id="goArc"><path d="M50 366A700 700 0 0 0 950 366L776 159A430 430 0 0 1 224 159Z"/></clipPath>
+    <filter id="gow"><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>
+    <filter id="gok"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter></defs>
+    <g clip-path="url(#goArc)"><g class="go__f is-on" data-glow="#F8253E"><rect x="0" y="140" width="1000" height="400" fill="#F8253E"/><image href="assets/img/platforms/bandlink.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g><g class="go__f" data-glow="#FFBC0D"><rect x="0" y="140" width="1000" height="400" fill="#FFBC0D"/><image href="assets/img/platforms/yandex-muzyka.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#0077FF"><rect x="0" y="140" width="1000" height="400" fill="#0077FF"/><image href="assets/img/platforms/vk-muzyka.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g><g class="go__f" data-glow="#1DB954"><rect x="0" y="140" width="1000" height="400" fill="#1DB954"/><image href="assets/img/platforms/spotify.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#ffffff"><rect x="0" y="140" width="1000" height="400" fill="#ffffff"/><image href="assets/img/platforms/zvuk.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gok)"/></g><g class="go__f" data-glow="#FA233B"><rect x="0" y="140" width="1000" height="400" fill="#FA233B"/><image href="assets/img/platforms/apple-music.svg" x="290" y="345" width="420" height="110" preserveAspectRatio="xMidYMid meet" filter="url(#gow)"/></g></g>
+  </svg>
+  <a class="go__press" id="goWeb" href="#">Открыть</a>
+  <a class="go__web" id="goSafari" href="#">Открыть в Safari</a>
+  <div class="go__foot">
+    <p class="go__free">Бесплатно</p>
+  </div>
+</main>
+
+<!-- Ошибка: ссылка повреждена или ведёт на неподдерживаемый сайт -->
+<main class="go" id="goBad" hidden>
+  <h1 class="go__title">Ссылка не открылась</h1>
+  <div class="go__line"></div>
+  <p class="go__text">Возможно, она повреждена. Все наши страницы – на сайте.</p>
+  <a class="go__cta" href="https://kasymovlab.ru/">Перейти на kasymovlab.ru</a>
+</main>
+
+<!-- Конструктор ссылок -->
+<main class="go" id="goMake" hidden>
+  <h1 class="go__title">Умная ссылка</h1>
+  <div class="go__line"></div>
+  <p class="go__text">Вставьте ссылку на трек, пресейв, видео или канал. Готовую ставьте в шапку Instagram или в сторис.</p>
+  <input class="go__field" id="goIn" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://band.link/… или youtube.com/…">
+  <p class="go__err" id="goErr"></p>
+  <div class="go__out" id="goOut" hidden>
+    <input class="go__field" id="goRes" type="text" readonly>
+    <div class="go__gw" id="goCopyGw" style="margin-top:14px"><button class="go__glass" id="goCopy" type="button">Скопировать</button></div>
+    <a class="go__web" id="goTest" href="#" target="_blank" rel="noopener">Проверить</a>
+  </div>
+</main>
+
+<!-- 27.11.2026 его решение: «Сервис создан в студии Касымов Лаб» внизу во всех отображениях (конструктор, переход, ошибка) -->
+<footer class="go__foot go__foot--all"><p class="go__by">Сервис создан в студии <a href="https://kasymovlab.ru/?utm_source=go&amp;utm_medium=referral&amp;utm_campaign=sokratitel">Касымов Лаб</a></p></footer>
+
+<script>
+(function () {
+  'use strict';
+  var G = window.KLGo;
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var raw = qs.get('l'), short = qs.get('b') || qs.get('y');
+
+  // 27.11.2026 его решение «встроить анонимный счётчик»: тот же обезличенный счётчик, что на всём сайте (anon-hit-1.js:
+  // без cookie, без хранения IP и кода человека, подробно – раздел 7 Политики). В конструкторе его запускает consent-2.js,
+  // при переходе по ссылке консент не грузим (не тормозим) и подставляем заглушку: считаем открытие и название площадки в заголовке.
+  function countHit() {} // отдельный домен: без счётчика и Метрики студии
+
+  if (!raw && !short) return make();
+
+  var dest = '';
+  if (short) dest = G.fromShort(qs);
+  else { try { dest = G.b64dec(raw); } catch (e) { dest = ''; } }
+  var t = G.targets(dest);
+  if (!t) { $('goBad').hidden = false; return; }
+  document.title = 'Умная ссылка: открыта, ' + t.name;  // заголовок попадает в счётчик: видно площадку
+  countHit(true);
+  jump(t);
+
+  function jump(t) {
+    var e = G.env(navigator.userAgent);
+    if (!e.ios && !e.android) { location.replace(t.web); return; }
+
+    $('goName').textContent = t.name;
+    var saf = $('goSafari'), web = $('goWeb');
+    var appUrl = e.ios ? t.ios : t.android;
+    var safUrl = e.ig ? t.igext : t.safari;
+    if (e.ios && e.inApp) saf.href = safUrl; else saf.hidden = true;
+    // одна кнопка «Открыть»: в приложение, если у сервиса оно есть, иначе страница сервиса
+    web.href = appUrl || t.web;
+
+    // без приложения и не во встроенном браузере – просто открыть сайт
+    if (!appUrl && !e.inApp) { location.replace(t.web); return; }
+    // в Instagram без приложения (Bandlink и др.), 26.11.2026 его просьба «нажал и сразу Bandlink»:
+    // пробуем выйти в Safari без нажатия; если Instagram не пустил – через 0,8 с открываем сервис здесь же.
+    // Экран с кнопкой больше не показываем.
+    if (!appUrl) {
+      // 30.11.2026 его «да, делай»: в Instagram на iPhone автоматический выход в Safari часто не пускают,
+      // а внутри Instagram пресейв просит вход заново. Показываем экран с одной кнопкой «Открыть в Safari» –
+      // команду Instagram по нажатию он пропускает всегда. В Safari человек уже вошёл в Яндекс/VK – пресейв в один клик.
+      if (e.ios && e.ig) {
+        web.href = t.igext; web.textContent = 'Открыть в Safari'; saf.hidden = true;
+        $('goJump').hidden = false;
+        return;
+      }
+      if (e.ios) location.href = safUrl;
+      setTimeout(function () { location.replace(t.web); }, e.ios ? 800 : 0);
+      return;
+    }
+
+    location.href = appUrl;
+    // 26.11.2026 его просьба «так же для Яндекс Музыки»: если приложение не открылось за 1,2 с,
+    // сразу открываем страницу трека, экран с кнопкой не показываем
+    setTimeout(function () { location.replace(t.web); }, 1200);
+  }
+
+  // дуга: логотипы площадок сменяются, свечение под стеклянной кнопкой берёт цвет текущего кадра
+  function arc(gw) {
+    var f = document.querySelectorAll('[data-go-arc] .go__f'), i = 0;
+    var set = function () { gw.style.setProperty('--glow', f[i].getAttribute('data-glow')); };
+    set();
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function () { f[i].classList.remove('is-on'); i = (i + 1) % f.length; f[i].classList.add('is-on'); set(); }, 420);
+  }
+
+  function make() {
+    $('goMake').hidden = false;
+    var svg = document.querySelector('[data-go-arc]');
+    $('goMake').insertBefore(svg, $('goMake').firstChild);
+    arc($('goCopyGw'));
+    // Метрика – только в конструкторе, переход из Instagram не тормозим
+    var inp = $('goIn'), out = $('goOut'), err = $('goErr'), res = $('goRes');
+    var made = '';   // площадка вставленной ссылки: идёт в счётчик вместе с нажатием кнопки
+    var hit = function (what) { if (window.klAnonClick) window.klAnonClick(what + ' · ' + made, 'go'); };
+    function upd() {
+      var v = inp.value.trim();
+      err.textContent = '';
+      if (!v) { out.hidden = true; return; }
+      if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+      var t = G.targets(v);
+      if (!t) { out.hidden = true; err.textContent = 'Этот сервис пока не поддерживается.'; return; }
+      var sp = G.shortParam(t.web);
+      var link = location.href.split(/[?#]/)[0] + (sp ? '?' + sp : '?l=' + G.b64enc(t.web));
+      res.value = link;
+      $('goTest').href = link;
+      $('goCopy').textContent = 'Скопировать · ' + t.name;
+      made = t.name;
+      out.hidden = false;
+    }
+    inp.addEventListener('input', upd);
+    $('goTest').addEventListener('click', function () { hit('Умная ссылка: проверил'); });
+    $('goCopy').addEventListener('click', function () {
+      hit('Умная ссылка: скопировал');
+      var b = this, name = b.textContent;
+      var done = function () { b.textContent = 'Скопировано'; setTimeout(function () { b.textContent = name; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(res.value).then(done, function () { res.select(); document.execCommand('copy'); done(); });
+      else { res.select(); document.execCommand('copy'); done(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+/* 24.11.2026 цвет – его выбор «Хром» (вариант 5 из сайт 2/knopka-cvet-10-variantov/): по рамке бежит серебро с бликами.
+   20.11.2026 его решение: одна кнопка записи на всём сайте – вариант 5 «Бегущая рамка» из сайт 2/knopka-zayavka-10-variantov/
+   (как «Забронировать урок» на странице Дубая): тёмная пилюля, по контуру постоянно бежит красный свет.
+   Файл подключается на всех страницах последним и задаёт кнопкам записи только вид (рамка, фон, цвет, анимация);
+   размер и шрифт каждой кнопки остаются от её места (маленькая «Запись» в шапке, крупная кнопка в блоке).
+   29.11.2026 его слова «сделай на всём сайте такую кнопку, как на странице „Уроки“»: «Запись» в шапке (компьютер и телефон, все страницы,
+   включая главную) – красная матовая, как .kl-gnav__cta на «Уроках»; из «бегущей рамки» шапочные .kl-zapis-m и .kl-nav-cta убраны.
+   Кнопки записи внутри блоков (цены, «Записаться» и т. п.) остаются с бегущей рамкой.
+   Новые кнопки записи – добавлять их класс в список ниже, своих стилей не придумывать. */
+/* 30.11.2026 его выбор – вариант 31 «Рисуемый контур» из сайт 2/Кнопки сайта – ещё 20 вариантов/: тёмная пилюля с тонкой
+   бледной рамкой; при наведении красная линия обводит кнопку по кругу. На телефоне наведения нет – рамка сразу красная.
+   (До этого была серебряная «бегущая рамка» – вариант «Хром», 24.11.2026; вернуть – git до этой записи.) */
+/* 30.11.2026, второй шаг (его слова «31 вариант поставь везде во всех страницах вместо тех, что сейчас есть, на всех устройствах»):
+   тот же вид получили ВСЕ кнопки с текстом – «Запись» в шапке (была красная матовая), кнопки окна записи (WhatsApp, Telegram, Max, звонок),
+   «Подробнее» в сцене Дубая, кнопки главной (kl-mbtn: белый круг со стрелкой убран), отправка форм, /go/.
+   Не трогаются круглые значки соцсетей в подвале (kl-shiny__btn), круглые кнопки-стрелки галерей и слайдеров, крестики закрытия, «бургер» меню, микрофон диагностики.
+   Телефон: линия обходит кнопку, когда кнопка появляется на экране при прокрутке (animation-timeline: view());
+   окно записи не прокручивается – у его кнопок линия рисуется один раз после загрузки или открытия окна. Где прокрутка-анимация не поддерживается – рамка сразу красная. */
+@property --kl-draw { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+
+html body .navigation-03 .cta,
+html body a.kl-btn,
+html body .kl-btn--grow,
+html body .kl-price__btn,
+html body .pk-cta .pk-cta__btn,
+html body .og-cta,
+html body .pg-btn,
+html body .st-book__btn,
+html body .kl-about5__btn,
+html body .st-btn,
+html body .kl-sheet__btn,
+html body .kl-popup-cta__btn,
+html body .kl-mbtn,
+html body .kl-offer__cta,
+html body .t-submit,
+html body .go__cta,
+html body .go__glass {
+  border: 1.5px solid transparent !important;
+  border-radius: 999px !important;
+  --kl-draw: 0deg;
+  background: linear-gradient(#0c0c0c, #0c0c0c) padding-box, conic-gradient(from 0deg, #e00000 var(--kl-draw), rgba(255,255,255,.3) var(--kl-draw)) border-box !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: --kl-draw .8s cubic-bezier(.6,0,.2,1), transform .2s !important;
+}
+/* «Записаться» на «Онлайне» и в блоках проектов раньше были крупным тонким словом без плашки – теперь обычная кнопка, как везде */
+html body .og-cta, html body .pk-cta .pk-cta__btn { display: inline-flex !important; align-items: center; justify-content: center; min-height: 52px; padding: 0 30px !important; font: 600 15px/1 'Noto Sans', Arial, sans-serif !important; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; opacity: 1 !important; }
+
+/* «Подробнее об уроках» и т. п. в сцене Дубая были словом без плашки – теперь кнопка с отступами, как везде */
+html body .st-btn { display: inline-flex !important; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px !important; box-sizing: border-box; text-decoration: none !important; opacity: 1 !important; }
+html body .st-btn::before, html body .st-btn::after { display: none !important; }
+
+/* при наведении и в фокусе – красная линия обходит кнопку целиком */
+html body .navigation-03 .cta:hover,
+html body a.kl-btn:hover,
+html body .kl-btn--grow:hover,
+html body .kl-price__btn:hover,
+html body .pk-cta .pk-cta__btn:hover,
+html body .og-cta:hover,
+html body .pg-btn:hover,
+html body .st-book__btn:hover,
+html body .kl-about5__btn:hover,
+html body .st-btn:hover,
+html body .kl-sheet__btn:hover,
+html body .kl-popup-cta__btn:hover,
+html body .kl-mbtn:hover,
+html body .kl-offer__cta:hover,
+html body .t-submit:hover,
+html body .go__cta:hover,
+html body .go__glass:hover,
+html body .navigation-03 .cta:focus-visible,
+html body a.kl-btn:focus-visible,
+html body .kl-btn--grow:focus-visible,
+html body .kl-price__btn:focus-visible,
+html body .pk-cta .pk-cta__btn:focus-visible,
+html body .og-cta:focus-visible,
+html body .pg-btn:focus-visible,
+html body .st-book__btn:focus-visible,
+html body .kl-about5__btn:focus-visible,
+html body .st-btn:focus-visible,
+html body .kl-sheet__btn:focus-visible,
+html body .kl-popup-cta__btn:focus-visible,
+html body .kl-mbtn:focus-visible,
+html body .kl-offer__cta:focus-visible,
+html body .t-submit:focus-visible,
+html body .go__cta:focus-visible,
+html body .go__glass:focus-visible {
+  --kl-draw: 360deg;
+  color: #fff !important;
+}
+
+/* 30.11.2026 (его вопрос «почему здесь отличается» – скрин «Стоимости» на главной): на белом фоне (карточки цен, окно записи) тёмная
+   пилюля с бледной белой рамкой выглядела просто чёрной кнопкой – рамки не было видно. Здесь – светлая версия того же варианта 31,
+   как на белом фоне в сайт 2/Кнопки сайта – ещё 20 вариантов/: белая кнопка, чёрный текст, бледная тёмная рамка, красная линия при наведении. */
+html body .kl-price__card .kl-price__btn,
+html body .kl-price__card a.kl-btn,
+html body .t-popup .kl-sheet__btn,
+html body .t-popup .t-submit,
+html body .t-popup .kl-popup-cta__btn {
+  background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from 0deg, #e00000 var(--kl-draw), rgba(0,0,0,.28) var(--kl-draw)) border-box !important;
+  color: #0a0a0a !important;
+}
+html body .kl-price__card .kl-price__btn:hover,
+html body .kl-price__card a.kl-btn:hover,
+html body .t-popup .kl-sheet__btn:hover,
+html body .t-popup .t-submit:hover,
+html body .t-popup .kl-popup-cta__btn:hover,
+html body .kl-price__card .kl-price__btn:focus-visible,
+html body .kl-price__card a.kl-btn:focus-visible,
+html body .t-popup .kl-sheet__btn:focus-visible,
+html body .t-popup .t-submit:focus-visible,
+html body .t-popup .kl-popup-cta__btn:focus-visible { color: #0a0a0a !important; }
+html body .kl-price__card a.kl-btn > .kl-btn__layer { color: #0a0a0a !important; }
+
+/* карточку цен целиком накрывает ссылка записи (.kl-price__hit), курсор до кнопки не доходит – линия рисуется при наведении на карточку */
+html body .kl-price__card:hover .kl-price__btn { --kl-draw: 360deg; }
+
+/* внутренние слои старых кнопок убраны, чтобы кнопка была такой же, как все */
+html body a.kl-btn > .kl-btn__layer { background: transparent !important; color: #fff !important; }
+html body a.kl-btn > .kl-btn__layer--fill { display: none !important; }
+html body a.kl-btn > .kl-btn__layer::after { display: none !important; }
+html body .kl-mbtn .kl-mbtn__circle, html body .kl-mbtn .kl-mbtn__icon { display: none !important; }
+html body .kl-mbtn .kl-mbtn__text { left: 50% !important; margin-left: 0 !important; transform: translate(-50%, -50%) !important; color: #fff !important; }
+html body .kl-mbtn.is-on .kl-mbtn__text { color: #fff !important; }
+html body .go__glass::before, html body .go__glass::after { display: none !important; }
+html body .kl-sheet__btn img, html body .kl-sheet__btn svg { filter: none !important; }
+
+/* телефон и планшет: наведения нет */
+@keyframes kl-draw-in { from { --kl-draw: 0deg; } to { --kl-draw: 360deg; } }
+@media (hover: none) {
+html body .navigation-03 .cta,
+html body a.kl-btn,
+html body .kl-btn--grow,
+html body .kl-price__btn,
+html body .pk-cta .pk-cta__btn,
+html body .og-cta,
+html body .pg-btn,
+html body .st-book__btn,
+html body .kl-about5__btn,
+html body .st-btn,
+html body .kl-sheet__btn,
+html body .kl-popup-cta__btn,
+html body .kl-mbtn,
+html body .kl-offer__cta,
+html body .t-submit,
+html body .go__cta,
+html body .go__glass { --kl-draw: 360deg; }
+  @supports (animation-timeline: view()) {
+html body .navigation-03 .cta,
+html body a.kl-btn,
+html body .kl-btn--grow,
+html body .kl-price__btn,
+html body .pk-cta .pk-cta__btn,
+html body .og-cta,
+html body .pg-btn,
+html body .st-book__btn,
+html body .kl-about5__btn,
+html body .st-btn,
+html body .kl-sheet__btn,
+html body .kl-popup-cta__btn,
+html body .kl-mbtn,
+html body .kl-offer__cta,
+html body .t-submit,
+html body .go__cta,
+html body .go__glass { animation: kl-draw-in linear both !important; animation-timeline: view() !important; animation-range: entry 20% cover 40% !important; }
+  }
+html body .kl-sheet__btn,
+html body .kl-popup-cta__btn,
+html body .t-popup .t-submit { animation: kl-draw-in 1s cubic-bezier(.6,0,.2,1) .5s both !important; animation-timeline: auto !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+html body .navigation-03 .cta,
+html body a.kl-btn,
+html body .kl-btn--grow,
+html body .kl-price__btn,
+html body .pk-cta .pk-cta__btn,
+html body .og-cta,
+html body .pg-btn,
+html body .st-book__btn,
+html body .kl-about5__btn,
+html body .st-btn,
+html body .kl-sheet__btn,
+html body .kl-popup-cta__btn,
+html body .kl-mbtn,
+html body .kl-offer__cta,
+html body .t-submit,
+html body .go__cta,
+html body .go__glass { transition: none !important; animation: none !important; --kl-draw: 360deg; }
+}
+/* 30.11.2026 его слова «здесь кнопку „Запись“ сделай как было и оставь на всём сайте»: «Запись» в шапке (компьютер и телефон) не в варианте 31, а красная матовая, как с 29.11.2026.
+   «Запись» в шапке телефона – красная матовая, как на «Уроках» (тот же вид, что .kl-zapis-m.is-red в zapis-btn-1.css; на главной is-red нет – поэтому здесь) */
+@media (max-width: 979px) {
+  html body .kl-zapis-m { background: rgba(224,0,0,.62); -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22); }
+  html body .kl-zapis-m:hover, html body .kl-zapis-m:active { background: rgba(224,0,0,.82); }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html body .kl-zapis-m { background: rgba(170,0,0,.9); } }
+}
+
+/* 30.11.2026 его слова «там, где скидка, верни как было – справа сверху красный дисконт»: красный угол скидки во ВСЕХ карточках цен
+   с абонементами (угол добавляют price-flow-2.js и price-flow-3.js; на «Свободе» – price-flow-4.js). Стиль – как в price-corner-1.css. */
+html body .kl-price__card { position: relative; }
+html body .kl-price__corner { position: absolute; top: 0; right: 0; z-index: 2; pointer-events: none; padding: 10px 20px 11px 24px;
+  border-radius: 0 5px 0 22px; background: #e00000; color: #fff; text-align: right; font-family: 'Noto Sans', Arial, sans-serif;
+  transition: opacity .25s ease, transform .25s ease; transform-origin: top right; }
+html body .kl-price__corner b { display: block; font-weight: 800; font-size: 24px; line-height: 1; }
+html body .kl-price__corner span { display: block; margin-top: 3px; font-weight: 600; font-size: 11px; white-space: nowrap; opacity: .92; }
+html body .kl-price__corner.is-hidden { opacity: 0; transform: scale(.85); }
+@media (max-width: 767px) {
+  html body .kl-pf__in { position: relative; }
+  html body .kl-pf .kl-price__corner { top: 0; border-radius: 0 0 0 18px; padding: 7px 12px 8px 14px; }
+  html body .kl-pf .kl-price__corner b { font-size: 19px; }
+  html body .kl-pf .kl-price__corner span { font-size: 10px; }
+  html body .kl-pf .kl-price__tabs { gap: 4px 16px; }
+}
+
+/* 30.11.2026 его выбор – вариант 15 «Фото на фоне» из сайт 2/Окно записи – 20 вариантов/: окно «Быстрая запись» (.kl-sheet в t-popup)
+   тёмное, на фоне размытое фото Михаила, кнопки стеклянные, «Позвонить» белый, «Оставить заявку» красный. Перекрывает светлые стили
+   popup-cta.css и lead-form-1.css и вариант 31 выше (селекторы с .kl-sheet сильнее). Вернуть прежний вид – git до этой записи. */
+html body .t702 .t-popup_show > .t-popup__container:has(.kl-sheet) { background: #121212 !important; color: #fff; isolation: isolate; box-shadow: 0 30px 70px rgba(0,0,0,.55); }
+/* размытое фото – слоем под содержимым окна; края обрезаны по скруглению окна (фото Михаила сверху выходит за край, поэтому само окно не обрезается) */
+html body .t-popup .kl-sheet::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #121212 url(../img/avatar-mk.jpg) center 30%/140% auto no-repeat; filter: blur(28px) brightness(.5) saturate(1.2); clip-path: inset(0 round 24px); pointer-events: none; }
+html body .t-popup .kl-sheet { position: relative; color: #fff; }
+html body .t-popup .kl-sheet .kl-sheet__grab { background: rgba(255,255,255,.3); }
+html body .t-popup .kl-sheet .kl-sheet__av { border: 3px solid rgba(255,255,255,.35) !important; background: #121212 !important; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+html body .t-popup .kl-sheet .kl-sheet__title { color: #fff; }
+html body .t-popup .kl-sheet .kl-sheet__sub, html body .t-popup .kl-sheet .kl-sheet__online { color: rgba(255,255,255,.72); }
+html body .t-popup .kl-sheet .kl-sheet__btn {
+  border: 0 !important; border-radius: 16px !important;
+  background: rgba(255,255,255,.12) !important; color: #fff !important;
+  -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.16) !important;
+  animation: none !important; transition: background-color .2s, transform .15s !important;
+}
+html body .t-popup .kl-sheet .kl-sheet__btn:hover { background: rgba(255,255,255,.2) !important; }
+html body .t-popup .kl-sheet .kl-sheet__btn:active { transform: scale(.97); }
+html body .t-popup .kl-sheet .kl-sheet__btn--solid:not(.kl-lead__go) { background: #fff !important; color: #0a0a0a !important; box-shadow: none !important; }
+html body .t-popup .kl-sheet .kl-sheet__btn--solid:not(.kl-lead__go):hover { background: #ececec !important; }
+html body .t-popup .kl-sheet .kl-lead__go { background: #e00000 !important; color: #fff !important; box-shadow: none !important; }
+html body .t-popup .kl-sheet .kl-lead__go:hover { background: #c80000 !important; }
+html body .t-popup .kl-sheet .kl-lead__or { color: rgba(255,255,255,.6); }
+html body .t-popup .kl-sheet .kl-lead__or::before, html body .t-popup .kl-sheet .kl-lead__or::after { background: rgba(255,255,255,.22); }
+html body .t-popup .kl-sheet .kl-lead__in { border-radius: 14px !important; border: 1px solid rgba(255,255,255,.18) !important; background: rgba(255,255,255,.06) !important; color: #fff !important; }
+html body .t-popup .kl-sheet .kl-lead__in::placeholder { color: rgba(255,255,255,.5); }
+html body .t-popup .kl-sheet .kl-lead__in:focus { border-color: rgba(255,255,255,.55) !important; }
+html body .t-popup .kl-sheet .kl-lead__ag, html body .t-popup .kl-sheet .kl-lead__pol { color: rgba(255,255,255,.72); }
+html body .t-popup .kl-sheet .kl-lead__ag a, html body .t-popup .kl-sheet .kl-lead__pol a { color: #fff !important; text-decoration: none; font-weight: 500; }
+html body .t-popup .kl-sheet .kl-lead__ag input { accent-color: #e00000; }
+html body .t-popup .kl-sheet .kl-lead__msg { color: #ff6b6b; }
+html body .t-popup .kl-sheet .kl-sheet__doc { color: rgba(255,255,255,.5); }
+html body .t-popup:has(.kl-sheet) .t-popup__close-wrapper { background: rgba(255,255,255,.12) !important; color: #fff !important; }
+html body .t702 .t-popup_show .t-popup__close-wrapper { background: rgba(255,255,255,.14) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important; }
+html body .t702 .t-popup_show .t-popup__close-wrapper svg * { stroke: #fff !important; fill: #fff !important; opacity: 1 !important; }
+html body .t702 .t-popup_show .t-popup__close-wrapper svg { opacity: 1 !important; color: #fff !important; }
