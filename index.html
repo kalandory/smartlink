@@ -140,7 +140,6 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
 (function () {
   'use strict';
   var G = window.KLGo;
-  var BL_API = 'https://smartlink-bandlink.kasymov-mikhail.workers.dev/';
   var $ = function (id) { return document.getElementById(id); };
   var qs = new URLSearchParams(location.search);
   var raw = qs.get('l'), short = qs.get('b') || qs.get('y'), multi = qs.get('m');
@@ -169,27 +168,8 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
   if (!t) { $('goBad').hidden = false; return; }
   document.title = 'Умная ссылка: открыта, ' + t.name;  // заголовок попадает в счётчик: видно площадку
   countHit(true);
-  // 30.11.2026: BandLink вышедшего трека – читаем площадки через нашу функцию Cloudflare и показываем кнопки,
-  // каждая сразу открывает своё приложение. Пресейв (ссылок ещё нет) или сбой за 2,5 с – обычная страница BandLink.
-  if (t.name === 'Bandlink') return viaBandlink(t);
   jump(t);
 
-  function viaBandlink(t) {
-    var done = false;
-    var fall = function () { if (!done) { done = true; jump(t); } };
-    var timer = setTimeout(fall, 2500);
-    fetch(BL_API + '?u=' + encodeURIComponent(t.web)).then(function (r) { return r.json(); }).then(function (d) {
-      if (done) return;
-      var list = [];
-      (d.links || []).forEach(function (u) { var x = G.targets(u); if (x && !list.some(function (o) { return o.name === x.name; })) list.push(x); });
-      if (!list.length) return fall();
-      done = true; clearTimeout(timer);
-      var ORDER = ['Яндекс Музыка', 'VK Музыка', 'Звук', 'КИОН Музыка', 'Apple Music', 'Spotify', 'YouTube Music', 'Deezer', 'SoundCloud'];
-      var rank = function (n) { var i = ORDER.indexOf(n); return i < 0 ? 99 : i; };
-      list.sort(function (a, b) { return rank(a.name) - rank(b.name); });
-      try { choose(list, [d.artist, d.title].filter(Boolean).join(' – '), d); } catch (err) { done = false; fall(); }
-    }).catch(fall);
-  }
 
   function jump(t) {
     var e = G.env(navigator.userAgent);
