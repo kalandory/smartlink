@@ -68,6 +68,19 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
   .go__press:active{background:#080808;box-shadow:inset 0 3px 8px rgba(0,0,0,1),inset 0 -1px 0 rgba(255,255,255,.08)}
   #goJump .go__web{margin-top:16px}
   #goList .go__press+.go__press{margin-top:10px}
+  /* 30.11.2026: страница релиза в стиле смартлинка – обложка, название, площадки с кнопкой «Слушать» */
+  .go__bg{position:fixed;inset:-40px;z-index:-1;background:#000 center/cover no-repeat;filter:blur(40px) brightness(.45);transform:scale(1.1)}
+  .go__cover{display:block;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto 18px;object-fit:cover;border-radius:0}
+  .go__rel-a{margin:0;text-align:center;color:#c7c7c7;font-size:15px;font-weight:400}
+  .go__rel-t{margin:4px 0 18px;text-align:center;font:600 22px/1.25 'Open Sans',Arial,sans-serif}
+  .go__rows{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .go__row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.08);color:#fff;text-decoration:none}
+  .go__row:first-child{border-top:0}
+  .go__row img{height:24px;max-width:150px;object-fit:contain;filter:brightness(0) invert(1)}
+  .go__row b{font:600 15px/1 'Open Sans',Arial,sans-serif}
+  .go__listen{flex:none;padding:9px 18px;border-radius:999px;background:#fff;color:#000;font:600 13px/1 'Open Sans',Arial,sans-serif}
+  .go__row:active .go__listen{transform:scale(.96)}
+
   textarea.go__field{resize:none;overflow:hidden;line-height:1.5;font-family:inherit}
   .go__foot{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom))}
   .go__foot .go__by{margin:0}
@@ -174,7 +187,7 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
       var ORDER = ['Яндекс Музыка', 'VK Музыка', 'Звук', 'КИОН Музыка', 'Apple Music', 'Spotify', 'YouTube Music', 'Deezer', 'SoundCloud'];
       var rank = function (n) { var i = ORDER.indexOf(n); return i < 0 ? 99 : i; };
       list.sort(function (a, b) { return rank(a.name) - rank(b.name); });
-      choose(list, [d.artist, d.title].filter(Boolean).join(' – '));
+      try { choose(list, [d.artist, d.title].filter(Boolean).join(' – '), d); } catch (err) { done = false; fall(); }
     }).catch(fall);
   }
 
@@ -215,14 +228,32 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
     setTimeout(function () { location.replace(t.web); }, 1200);
   }
 
-  function choose(list, head) {
+
+  // страница релиза: обложка, исполнитель, название и площадки; кнопка сразу открывает приложение площадки
+  function choose(list, head, rel) {
+    var LOGO = { 'Яндекс Музыка': 'yandex-muzyka.svg', 'VK Музыка': 'vk-muzyka.svg', 'Звук': 'zvuk.svg',
+      'Apple Music': 'apple-music.svg', 'Spotify': 'spotify.svg', 'YouTube Music': 'youtube-music.svg',
+      'SoundCloud': 'soundcloud.svg', 'TikTok': 'tiktok.svg', 'Bandlink': 'bandlink.svg' };
+    rel = rel || {};
     var e = G.env(navigator.userAgent), box = $('goList');
     document.title = head || 'Где слушать';
-    $('goName').textContent = head || 'Где слушать'; $('goName').hidden = false;
     $('goWeb').hidden = true; $('goSafari').hidden = true;
+    var arcEl = document.querySelector('#goJump [data-go-arc]'); if (arcEl) arcEl.style.display = 'none';
+    if (rel.cover) {
+      var bg = document.createElement('div'); bg.className = 'go__bg'; bg.style.backgroundImage = 'url("' + rel.cover + '")'; document.body.appendChild(bg);
+      var img = document.createElement('img'); img.className = 'go__cover'; img.src = rel.cover; img.alt = head || ''; box.appendChild(img);
+    }
+    if (rel.title) {
+      var pa = document.createElement('p'); pa.className = 'go__rel-a'; pa.textContent = rel.artist || ''; box.appendChild(pa);
+      var pt = document.createElement('h1'); pt.className = 'go__rel-t'; pt.textContent = rel.title; box.appendChild(pt);
+    } else { $('goName').textContent = head || 'Где слушать'; $('goName').hidden = false; }
+    var rows = document.createElement('div'); rows.className = 'go__rows'; box.appendChild(rows);
     list.forEach(function (t) {
       var a = document.createElement('a');
-      a.className = 'go__press'; a.textContent = t.name;
+      a.className = 'go__row';
+      var logo = LOGO[t.name];
+      a.innerHTML = (logo ? '<img src="assets/img/platforms/' + logo + '" alt="">' : '<b></b>') + '<span class="go__listen">Слушать</span>';
+      if (logo) a.querySelector('img').alt = t.name; else a.querySelector('b').textContent = t.name;
       var app = e.ios ? t.ios : (e.android ? t.android : null);
       if (!e.ios && !e.android) { a.href = t.web; a.target = '_blank'; a.rel = 'noopener'; }
       else if (app) {
@@ -230,7 +261,7 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
         // приложение не открылось за 1,2 с – страница площадки
         a.addEventListener('click', function () { setTimeout(function () { location.href = t.web; }, 1200); });
       } else a.href = (e.ios && e.ig) ? t.igext : t.web;
-      box.appendChild(a);
+      rows.appendChild(a);
     });
     box.hidden = false;
     $('goJump').hidden = false;
