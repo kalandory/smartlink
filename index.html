@@ -64,9 +64,14 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
   /* 26.11.2026 его выбор: экран перехода – минимум (вариант 1) с кнопкой «Вдавленная» (вариант 8), дуга на нём скрыта (её берёт конструктор) */
   #goJump .go__arc{display:none}
   /* 23.12.2026 его выбор (вариант 2): в Instagram – логотип сервиса и белая кнопка «Слушать» с ▶ */
-  .go__logo{display:block;width:150px;height:auto;margin:0 auto 22px;filter:brightness(0) invert(1);opacity:.95}
-  .go__press.go__listen-btn{background:#fff;color:#000;border:0;box-shadow:none;font:700 17px/1 'Open Sans',Arial,sans-serif;height:58px;gap:12px}
-  .go__press.go__listen-btn:active{background:#e8e8e8;box-shadow:none}
+  /* 23.12.2026: логотип в родных цветах (красный знак), кнопка – liquid glass с красным отсветом */
+  .go__logo{display:block;width:160px;height:auto;margin:0 auto 26px}
+  .go__press.go__listen-btn{position:relative;overflow:hidden;color:#fff;height:60px;gap:12px;font:700 17px/1 'Open Sans',Arial,sans-serif;
+    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 40px rgba(248,37,62,.35)}
+  .go__press.go__listen-btn::before{content:'';position:absolute;left:8%;right:8%;top:1px;height:45%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);pointer-events:none}
+  .go__press.go__listen-btn:active{transform:scale(.98);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
   .go__pl{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent currentColor}
   .go__press{display:flex;align-items:center;justify-content:center;width:100%;height:54px;border-radius:999px;background:#0c0c0c;border:1px solid rgba(255,255,255,.06);
     box-shadow:inset 0 2px 6px rgba(0,0,0,.9),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.06);color:#e6e6e6;text-decoration:none;font:600 15px/1 'Open Sans',Arial,sans-serif;letter-spacing:.02em}
@@ -200,6 +205,7 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
       if (e.ios && e.ig) {
         // 23.12.2026: кнопка «Слушать» (вариант 2), над ней логотип сервиса; ведёт по-прежнему в Safari
         web.href = t.igext; web.innerHTML = '<span class="go__pl"></span>Слушать'; web.classList.add('go__listen-btn'); saf.hidden = true;
+        document.querySelectorAll('.go__free').forEach(function (x) { x.hidden = true; }); // 23.12.2026: без «Бесплатно» на этом экране
         if (t.name === 'Bandlink') { var lg = document.createElement('img'); lg.className = 'go__logo'; lg.src = 'assets/img/platforms/bandlink.svg'; lg.alt = 'Bandlink'; web.parentNode.insertBefore(lg, web); }
         else { $('goName').textContent = t.name; $('goName').hidden = false; }
         $('goJump').hidden = false;
