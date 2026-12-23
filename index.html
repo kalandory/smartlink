@@ -77,6 +77,7 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
     background:radial-gradient(circle at 30% 62%,rgba(248,37,62,.75) 0,transparent 24%),radial-gradient(circle at 70% 36%,rgba(255,138,44,.55) 0,transparent 22%),radial-gradient(circle at 72% 78%,rgba(122,44,255,.7) 0,transparent 24%)}
   body.go-glow #goJump{position:relative;z-index:1}
   body.go-glow .go__press.go__listen-btn::before{display:none}
+  body.go-glow .go__foot{display:none} /* 23.12.2026: на экране Instagram без подписи студии */
   .go__press.go__listen-btn::before{content:'';position:absolute;left:8%;right:8%;top:1px;height:45%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);pointer-events:none}
   .go__press.go__listen-btn:active{transform:scale(.98);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
   .go__pl{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent currentColor}
