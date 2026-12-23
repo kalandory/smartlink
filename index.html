@@ -67,9 +67,11 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
   /* 23.12.2026: логотип в родных цветах (красный знак), кнопка – liquid glass с красным отсветом */
   .go__logo{display:block;width:160px;height:auto;margin:0 auto 26px}
   .go__press.go__listen-btn{position:relative;overflow:hidden;color:#fff;height:60px;gap:12px;font:700 17px/1 'Open Sans',Arial,sans-serif;
-    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.28);
-    -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 40px rgba(248,37,62,.35)}
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+    -webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 30px rgba(0,0,0,.4)}
+  /* 23.12.2026 его выбор (вариант 4 из 10): стекло на размытых цветных пятнах */
+  body.go-glow{background:radial-gradient(40% 25% at 25% 40%,rgba(248,37,62,.6),transparent),radial-gradient(40% 25% at 80% 70%,rgba(122,44,255,.53),transparent),radial-gradient(35% 20% at 60% 30%,rgba(255,138,44,.47),transparent),#050505}
   .go__press.go__listen-btn::before{content:'';position:absolute;left:8%;right:8%;top:1px;height:45%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent);pointer-events:none}
   .go__press.go__listen-btn:active{transform:scale(.98);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
   .go__pl{width:0;height:0;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent currentColor}
@@ -204,7 +206,7 @@ if (/[?&](l|b|y|m)=/.test(location.search)) document.querySelector('meta[name=ro
       // команду Instagram по нажатию он пропускает всегда. В Safari человек уже вошёл в Яндекс/VK – пресейв в один клик.
       if (e.ios && e.ig) {
         // 23.12.2026: кнопка «Слушать» (вариант 2), над ней логотип сервиса; ведёт по-прежнему в Safari
-        web.href = t.igext; web.innerHTML = '<span class="go__pl"></span>Слушать'; web.classList.add('go__listen-btn'); saf.hidden = true;
+        web.href = t.igext; web.innerHTML = '<span class="go__pl"></span>Слушать'; web.classList.add('go__listen-btn'); document.body.classList.add('go-glow'); saf.hidden = true;
         document.querySelectorAll('.go__free').forEach(function (x) { x.hidden = true; }); // 23.12.2026: без «Бесплатно» на этом экране
         if (t.name === 'Bandlink') { var lg = document.createElement('img'); lg.className = 'go__logo'; lg.src = 'assets/img/platforms/bandlink.svg'; lg.alt = 'Bandlink'; web.parentNode.insertBefore(lg, web); }
         else { $('goName').textContent = t.name; $('goName').hidden = false; }
